@@ -83,7 +83,56 @@
   })
 
   cw3.addEventListener("click", function() {
-    //TODO
-  })
+    answer.innerHTML = "<p class='loading'>Loading...</p>";
+    alert("Loading...");
+
+    const postsURL = "https://my-json-server.typicode.com/177159/my-json-data/posts";
+    const commentsURL = "https://my-json-server.typicode.com/177159/my-json-data/comments";
+
+    Promise.all([
+      fetch(postsURL).then(response => response.json()),
+      fetch(commentsURL).then(response => response.json())
+    ])
+      .then(([posts, comments]) => {
+        console.log("Pobrano posty:", posts);
+        console.log("Pobrano komentarze:", comments);
+
+        let html = "<h2>Posty z komentarzami</h2>";
+
+        posts.forEach(post => {
+          html += `
+          <div class="post">
+            <h3>${post.id}. ${post.title}</h3>
+            <p>${post.body ? post.body : ""}</p>
+            <h4>Komentarze:</h4>
+            <ul>
+        `;
+
+          const postComments = comments.filter(c => c.postId === post.id);
+
+          if (postComments.length > 0) {
+            postComments.forEach(c => {
+              html += `<li>${c.body}</li>`;
+            });
+          } else {
+            html += `<li><i>Brak komentarzy</i></li>`;
+          }
+
+          html += `
+            </ul>
+          </div>
+        `;
+        });
+
+        answer.innerHTML = html;
+      })
+      .catch(error => {
+        answer.innerHTML = `<p class='error'>Błąd: ${error.message}</p>`;
+        console.error("Błąd:", error);
+      });
+  });
+
+
+
 
 })();
